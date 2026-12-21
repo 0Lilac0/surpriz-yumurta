@@ -1,0 +1,150 @@
+<!DOCTYPE html>
+<html lang="tr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Sürpriz yumurta</title>
+<meta name="claude:search" content="Türkçe sanal evcil hayvan oyunu, Tamagotchi tarzı. Yumurtaya dokunup çatlatırsın, içinden altı türden biri rastgele çıkar. Beslenir, sevilir, yıldız yakalama oyunu oynanır, uyutulur ve büyür. Çizgi film tarzı tepeler ve gökyüzü; koyu temada gece. Virtual pet, buddy.">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&display=swap">
+<style>
+:root{color-scheme:light dark;--sky1:light-dark(#3fb8c9,#15204f);--sky2:light-dark(#ffe9a8,#6a4a8f);--sun:light-dark(#fff6d2,#f3ecd0);--h1:light-dark(#8fd0b0,#3b3f78);--h2:light-dark(#4fae7c,#2a4a6b);--h3:light-dark(#2b8a5c,#1d3b52);--panel:light-dark(#fffaf0,#141a38);--ink:light-dark(#17352f,#f4efe0);--track:light-dark(#e6dfcd,#2c3560);--hot:#ff6b57;--btn:light-dark(#d9f0e4,#26315f)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html,body{height:100%}
+body{margin:0;background:var(--panel);color:var(--ink);font:500 17px/1.4 "Baloo 2","Trebuchet MS",sans-serif;display:grid;grid-template-rows:minmax(330px,1fr) auto;overflow-x:clip;-webkit-user-select:none;user-select:none;touch-action:manipulation}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--hot);outline-offset:3px}
+main{position:relative;overflow:hidden}
+#bg{position:absolute;inset:0;width:100%;height:100%}
+header{position:absolute;z-index:3;top:14px;left:16px;right:16px;display:flex;justify-content:space-between;align-items:flex-start;gap:12px;color:light-dark(#0d322f,#fff)}
+h1{margin:0;font-weight:800;font-size:clamp(30px,6vw,44px);line-height:1.05}
+#name{display:block;width:100%;max-width:340px;background:none;border:0;border-bottom:2px dashed transparent;border-radius:0;padding:0;font-weight:800;font-size:clamp(30px,6vw,44px);line-height:1.1;user-select:text;-webkit-user-select:text}
+#name:focus{outline:0;border-color:currentColor}
+#kind{margin:2px 0 0}
+#album{flex:none;min-height:44px;padding:0 16px;border-radius:22px;background:var(--panel);color:var(--ink);font-weight:700}
+#say{position:absolute;z-index:3;left:50%;bottom:min(76%,400px);transform:translateX(-50%);width:max-content;max-width:min(80%,340px);background:light-dark(#fff,#f4efe0);color:#17352f;padding:10px 18px;border-radius:22px;text-align:center;font-weight:700;font-size:18px;line-height:1.25}
+#say::after{content:"";position:absolute;left:50%;bottom:-11px;margin-left:-10px;border:solid transparent;border-width:12px 10px 0;border-top-color:light-dark(#fff,#f4efe0)}
+#pet{position:absolute;z-index:2;left:50%;bottom:5%;height:min(62%,340px);aspect-ratio:1;transform:translateX(-50%);background:none;padding:0;border-radius:40%;touch-action:none}
+#pet svg{width:100%;height:100%;overflow:visible;display:block}
+#rig{transform-origin:120px 214px;animation:breathe 2.6s ease-in-out infinite}
+#rig.jump{animation:jump .55s ease-out 2}#rig.shake{animation:shake .4s}#rig.pop{animation:pop .6s ease-out}#rig.egg{animation:wobble 3s ease-in-out infinite}
+#rig.egg.shake{animation:shake .4s}
+.lid{animation:blink 4.6s infinite;transform-origin:120px 122px}
+@keyframes breathe{50%{transform:scale(1.025,.97)}}@keyframes jump{40%{transform:translateY(-38px) scale(.96,1.06)}}@keyframes shake{25%{transform:rotate(-8deg)}60%{transform:rotate(8deg)}}@keyframes wobble{0%,70%,100%{transform:none}78%{transform:rotate(-4deg)}88%{transform:rotate(4deg)}}@keyframes pop{0%{transform:scale(.2)}60%{transform:scale(1.15)}}@keyframes blink{0%,94%,100%{transform:none}97%{transform:scaleY(.08)}}
+.fx{position:absolute;z-index:4;width:34px;height:34px;pointer-events:none;animation:up 1.1s ease-out forwards}@keyframes up{to{transform:translateY(-110px) scale(1.2);opacity:0}}
+.food{position:absolute;z-index:4;width:56px;height:56px;left:calc(50% - 28px);bottom:33%;pointer-events:none;animation:eat .9s ease-in forwards}@keyframes eat{0%{transform:translate(150px,-150px) rotate(90deg)}70%{transform:none}100%{transform:scale(0)}}
+.star{position:absolute;z-index:5;width:68px;height:68px;padding:6px;background:none}
+#hud{position:absolute;z-index:5;top:92px;left:16px;font-weight:800;font-size:22px;background:var(--hot);color:#2a0a05;padding:2px 16px;border-radius:20px}
+#Zz{position:absolute;z-index:4;left:62%;bottom:60%;font-weight:800;font-size:44px;color:#fff}
+#dim{position:absolute;inset:0;background:#0b1236;opacity:0;transition:opacity .8s;pointer-events:none}.sleep #dim{opacity:.5}
+footer{background:var(--panel);padding:16px max(16px,calc(50% - 380px)) calc(16px + env(safe-area-inset-bottom,0px))}
+#bars{display:grid;grid-template-columns:repeat(3,1fr);gap:16px;margin-bottom:14px}
+#bars span{display:flex;justify-content:space-between;font-size:15px;font-weight:700}
+#bars i{display:block;height:12px;border-radius:6px;background:var(--track);overflow:hidden}#bars b{display:block;height:100%;border-radius:6px;background:#38a878;transition:width .4s}#bars b.low{background:var(--hot)}
+#acts{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+#acts button{background:var(--btn);border-radius:20px;padding:8px 4px;font-weight:700;min-height:76px}
+#acts svg{display:block;width:34px;height:34px;margin:0 auto 2px}#acts button:active,.pri:active{transform:scale(.95)}#acts button:disabled{opacity:.45}
+#hint{margin:0;text-align:center;font-size:18px;font-weight:700;padding:14px 0}
+dialog{border:0;border-radius:28px;background:var(--panel);color:var(--ink);padding:24px;width:min(480px,calc(100% - 32px))}dialog::backdrop{background:#0b1236a6}
+h2{margin:0;font-size:28px;line-height:1.1}
+#list{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:16px 0;text-align:center;font-weight:700;font-size:15px}#list svg{width:100%;display:block}#list .no svg{filter:brightness(0);opacity:.18}
+.row{display:flex;flex-wrap:wrap;gap:10px}.row button{flex:1 1 150px;min-height:48px;border-radius:24px;background:var(--btn);font-weight:700}.row .pri{background:var(--hot);color:#2a0a05}
+@media(max-height:560px){#acts svg{width:26px;height:26px}#acts button{min-height:56px}}
+@media(prefers-reduced-motion:reduce){*,*::before{animation-duration:.01s!important;animation-iteration-count:1!important;transition:none!important}}
+</style></head><body>
+<main id="scene">
+<svg id="bg" viewBox="0 0 800 700" preserveAspectRatio="xMidYMax slice" aria-hidden="true"><defs><linearGradient id="sk" x2="0" y2="1"><stop style="stop-color:var(--sky1)"/><stop offset=".75" style="stop-color:var(--sky2)"/></linearGradient></defs>
+<path fill="url(#sk)" d="M0 0h800v700H0z"/><circle cx="560" cy="300" r="78" fill="var(--sun)"/>
+<g fill="#fff" opacity=".55"><path d="M190 250c0-24 32-32 44-14 12-26 54-20 54 10 26-4 34 26 10 30H196c-24-2-26-24-6-26zM500 180c0-16 22-22 30-10 10-18 38-14 38 8 18-2 22 18 6 20h-70c-16-2-18-16-4-18z"/></g>
+<path fill="var(--h1)" d="M0 470C140 360 260 390 390 460S660 360 800 440v260H0z"/><path fill="var(--h2)" d="M0 560C120 470 250 500 380 540S650 460 800 520v180H0z"/>
+<g fill="var(--h3)"><path d="M0 610C180 560 560 560 800 610v90H0z"/><path d="M238 510c-34-10-34-46-10-56 0-32 46-36 52-6 28 2 32 50 0 60zM600 500c-26-8-26-36-8-44 2-26 38-28 42-4 22 2 24 40 0 48z"/></g>
+<g fill="#ff6b57"><circle cx="250" cy="640" r="7"/><circle cx="560" cy="650" r="7"/><circle cx="610" cy="615" r="5"/></g><g fill="#fff6d2"><circle cx="215" cy="665" r="6"/><circle cx="590" cy="670" r="6"/><circle cx="280" cy="605" r="5"/></g></svg>
+<div id="dim"></div>
+<header><div><h1 id="title">Sürpriz yumurta</h1><input id="name" aria-label="Arkadaşının adı" maxlength="14" autocomplete="off" hidden><p id="kind">İçinde biri var. Kim acaba?</p></div><button id="album">Albüm</button></header>
+<div id="hud" hidden></div><div id="say" aria-live="polite">Tık tık…</div><div id="Zz" hidden>Zzz</div>
+<button id="pet" aria-label="Yumurtaya dokun"><svg viewBox="0 0 240 240" aria-hidden="true"><ellipse cx="120" cy="215" rx="82" ry="12" fill="#0b2a2a" opacity=".28"/><g id="rig" class="egg"></g></svg></button>
+</main>
+<footer><p id="hint">Yumurtaya dokun ve çatlat</p><div id="care" hidden><div id="bars"></div><div id="acts"></div></div></footer>
+<dialog id="dlg" aria-labelledby="dt"><h2 id="dt">Albüm</h2><div id="list"></div><p id="dm"></p><div class="row"><button id="egg" class="pri">Yeni yumurta</button><button id="close">Kapat</button></div></dialog>
+<script>{
+const $=i=>document.getElementById(i),KEY='surpriz-yumurta-1',rnd=a=>a[Math.floor(Math.random()*a.length)],lim=n=>Math.max(5,Math.min(100,n));
+const BODY='M120 58C172 58 198 104 198 150C198 196 166 214 120 214C74 214 42 196 42 150C42 104 68 58 120 58Z';
+const GH='M120 48C174 48 194 96 194 142V206Q182 222 169 206T144 206T120 206T95 206T70 206T46 206V142C46 96 66 48 120 48Z';
+const both=s=>s+`<g transform="matrix(-1 0 0 1 240 0)">${s}</g>`;
+const SP={
+kedi:{t:'Kedi',c:'#f59a4a',s:'#d8742f',b:'#ffe6c4',names:['Tarçın','Mırnav','Pati'],
+ back:both('<path fill="#d8742f" d="M58 100L58 34Q62 26 70 32L112 66z"/><path fill="#ffb7a6" d="M68 84V50l26 20z"/>')+'<path d="M186 190c44 4 46-38 28-56" fill="none" stroke="#d8742f" stroke-width="18" stroke-linecap="round"/>',
+ front:both('<path d="M60 138l-32-6M60 150l-32 6" stroke="#8a4a1c" stroke-width="3" stroke-linecap="round"/>')+'<path d="M120 60v26M100 64l4 18M140 64l-4 18" stroke="#d8742f" stroke-width="8" stroke-linecap="round"/><path fill="#8a3a2a" d="M112 136h16l-8 8z"/>',
+ say:['Mırrr. Bugünlük izin veriyorum.','Şu bardağı masadan itsem mi?','Beş dakika sonra yine acıkırım.']},
+ordek:{t:'Ördek',c:'#ffd84a',s:'#eab02a',b:'#fff3b8',names:['Vakvak','Limon','Badi'],beak:1,
+ back:'<path fill="#f08a2c" d="M74 206h40v14H64zM126 206h40l10 14h-50z"/><path d="M118 62c-14-24 4-34 10-22 10-10 22 6-2 22z" fill="#eab02a"/>',
+ front:both('<path fill="#eab02a" d="M50 136c-26 14-30 40-14 50 18 0 32-20 30-40z"/>')+'<path fill="#f08a2c" d="M92 142q28-18 56 0 4 14-28 16-32-2-28-16z"/><path d="M96 145q24 8 48 0" stroke="#b85c12" stroke-width="3" fill="none"/>',
+ say:['Vak! Hatanı bana anlat, çözülür.','Yağmur yağsa ne güzel olur.','Vak vak. Yani seni seviyorum.']},
+ejder:{t:'Ejderha',c:'#e0574f',s:'#b23a44',b:'#ffd9a0',names:['Kıvılcım','Köz','Alev'],
+ back:both('<path fill="#8f2c45" d="M56 140C20 120 2 84 12 60c18 8 28 6 40 20 10-4 18 4 22 18z"/><path fill="#ffe9c0" d="M76 78C62 60 62 40 72 28c4 18 14 26 28 34z"/>')+'<path d="M180 196c30 10 46-4 44-26" fill="none" stroke="#b23a44" stroke-width="16" stroke-linecap="round"/><path fill="#ffb23e" d="M210 174l14-26 14 26z"/>',
+ front:'<path d="M88 176h64M92 192h56" stroke="#e8b070" stroke-width="4" stroke-linecap="round"/><path fill="#ffb23e" d="M108 62l12-26 12 26z"/><circle cx="113" cy="140" r="2.5" fill="#6b1f2a"/><circle cx="127" cy="140" r="2.5" fill="#6b1f2a"/>',
+ say:['Hapşırırsam geri çekil.','Ben çok korkuncum. Grr! Korktun mu?','Hazinem sensin. Bir de şu çilek.']},
+akso:{t:'Aksolotl',c:'#ffb3c4',s:'#ee8aa6',b:'#ffe4ea',names:['Pembiş','Lokum','Baloncuk'],
+ back:both('<g stroke="#e0527e" stroke-width="13" stroke-linecap="round" fill="none"><path d="M64 96Q36 84 26 56"/><path d="M54 116Q26 114 8 98"/><path d="M52 136Q28 144 10 142"/></g>'),
+ front:'<g fill="#ee8aa6"><circle cx="104" cy="80" r="4"/><circle cx="118" cy="74" r="5"/><circle cx="134" cy="82" r="4"/></g>',
+ say:['Blup.','Hep gülümsüyorum, yüzüm böyle.','Suyun altında da seni düşünürdüm.']},
+ahtapot:{t:'Ahtapot',c:'#8a7be0',s:'#6656c0',b:'#b9aef5',names:['Sekizli','Mürekkep','Vantuz'],nobelly:1,
+ back:'',front:'<g fill="#6656c0"><circle cx="52" cy="204" r="19"/><circle cx="97" cy="210" r="19"/><circle cx="143" cy="210" r="19"/><circle cx="188" cy="204" r="19"/></g><g fill="#b9aef5"><circle cx="52" cy="208" r="7"/><circle cx="97" cy="214" r="7"/><circle cx="143" cy="214" r="7"/><circle cx="188" cy="208" r="7"/><circle cx="84" cy="84" r="8"/><circle cx="102" cy="74" r="5"/></g>',
+ say:['Sekiz kolum var, hepsi sarılmak için.','Bir kolumla da işini yapayım mı?','Üç kalbim var. Üçü de senin.']},
+hayalet:{t:'Hayalet, nadir',c:'#eaf6ff',s:'#b9d4ee',b:'#fff',names:['Böö','Pamuk','Tül'],nobelly:1,path:GH,back:'',
+ front:both('<path fill="#b9d4ee" d="M48 142c-22 0-30 16-20 26 12 2 22-6 24-14z"/>'),
+ say:['Böö! Pardon, korkutmak istemedim.','Duvardan geçtim, mutfağa baktım.','Beni herkes göremez. Sen şanslısın.']}};
+const eyes=m=>m==='sleep'||m==='happy'?both(`<path d="${m==='sleep'?'M78 122q14 12 28 0':'M78 126q14-18 28 0'}" fill="none" stroke="#1d2338" stroke-width="6" stroke-linecap="round"/>`)
+ :`<g class="lid"><g id="look">${[92,148].map(x=>`<circle cx="${x}" cy="122" r="14" fill="#1d2338"/><circle cx="${x+5}" cy="116" r="5" fill="#fff"/><circle cx="${x-4}" cy="128" r="2.5" fill="#fff"/>`).join('')}</g></g>`;
+const draw=(k,m,id)=>{const p=SP[k],d=p.path||BODY;return `<defs><clipPath id="c${id}"><path d="${d}"/></clipPath></defs>${p.back}<path d="${d}" fill="${p.c}"/><g clip-path="url(#c${id})"><path fill="${p.s}" d="M160 40Q206 150 110 224H220V40z" opacity=".55"/>${p.nobelly?'':`<ellipse cx="116" cy="190" rx="48" ry="42" fill="${p.b}"/>`}<ellipse cx="84" cy="78" rx="22" ry="11" fill="#fff" opacity=".35" transform="rotate(-32 84 78)"/></g>${p.front}<g fill="#ff6b57" opacity=".4"><ellipse cx="70" cy="144" rx="11" ry="7"/><ellipse cx="170" cy="144" rx="11" ry="7"/></g>${eyes(m)}${p.beak?'':m==='sad'?'<path d="M108 160q12-12 24 0" fill="none" stroke="#1d2338" stroke-width="5" stroke-linecap="round"/>':m==='happy'?'<path d="M104 147h32q-2 20-16 20t-16-20z" fill="#7a1f35"/>':'<path d="M108 149q12 12 24 0" fill="none" stroke="#1d2338" stroke-width="5" stroke-linecap="round"/>'}`};
+const eggD='M120 40C166 40 192 106 192 148C192 190 160 214 120 214C80 214 48 190 48 148C48 106 74 40 120 40Z';
+const cr=['M120 40l-10 24 18 12-12 20','M50 128l24 8 10-16 20 18','M190 130l-24 6-8-18-22 20 4 18','M104 138l16 20 20-2M84 120l-8-28'];
+const drawEgg=n=>`<defs><clipPath id="ce"><path d="${eggD}"/></clipPath></defs><path d="${eggD}" fill="#fff1cf"/><g clip-path="url(#ce)"><g fill="#ff6b57"><circle cx="86" cy="100" r="17"/><circle cx="150" cy="172" r="21"/><circle cx="70" cy="180" r="12"/></g><g fill="#3fb8c9"><circle cx="146" cy="88" r="12"/><circle cx="106" cy="150" r="13"/><circle cx="188" cy="130" r="13"/></g><path fill="#b9713a" opacity=".25" d="M156 30Q206 150 104 226H220V30z"/><ellipse cx="86" cy="70" rx="20" ry="9" fill="#fff" opacity=".7" transform="rotate(-50 86 70)"/></g><path d="${cr.slice(0,n).join('')}" fill="none" stroke="#4a2c1c" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/>`;
+const HEART='<path fill="#ff6b57" d="M20 36C-6 18 4 2 14 5q5 2 6 7 1-5 6-7c10-3 20 13-6 31z"/>',STAR='<path fill="#ffd84a" stroke="#c98a12" stroke-width="2" stroke-linejoin="round" d="M20 3l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z"/>',BERRY='<path fill="#e8404a" d="M20 37C6 30 3 16 9 11q11-5 22 0c6 5 3 19-11 26z"/><path fill="#38a878" d="M20 13l-11-4 8-2 3-6 3 6 8 2z"/><g fill="#ffe08a"><circle cx="15" cy="18" r="1.5"/><circle cx="25" cy="18" r="1.5"/><circle cx="20" cy="25" r="1.5"/></g>',MOON='<path fill="#8a7be0" d="M25 4a16 16 0 1 0 11 24A14 14 0 0 1 25 4z"/>';
+const ic=s=>`<svg viewBox="0 0 40 40" aria-hidden="true">${s}</svg>`;
+let S={tap:0,pet:null,seen:[]},mood='',moodT,sayT,game=null,rub=0,sure=false;
+try{S={...S,...JSON.parse(localStorage.getItem(KEY)||'{}')}}catch{}
+if(S.pet&&!SP[S.pet.k])S.pet=null;
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch{}};
+const level=()=>1+Math.floor(Math.sqrt((S.pet?.xp||0)/12));
+const age=()=>{const p=S.pet;if(!p)return;const now=Date.now(),h=Math.max(0,(now-p.at)/36e5);p.at=now;p.food=lim(p.food-h*6);p.joy=lim(p.joy-h*5);p.en=lim(p.en+(p.zz?h*400:-h*4));if(p.zz&&p.en>=100){p.zz=false;say('Günaydın! Çok güzel uyudum.')}};
+const say=t=>{$('say').textContent=t;$('say').hidden=false;clearTimeout(sayT);sayT=setTimeout(()=>{if(S.pet)$('say').hidden=true},4500)};
+const anim=c=>{const r=$('rig');r.classList.remove('jump','shake','pop');r.getBoundingClientRect();r.classList.add(c)};
+$('rig').addEventListener('animationend',()=>$('rig').classList.remove('jump','shake','pop'));
+let last='';
+const face=()=>{const p=S.pet,m=p?(p.zz?'sleep':mood||(Math.min(p.food,p.joy,p.en)<25?'sad':'ok')):S.tap,key=(p?.k||'egg')+m;if(key===last)return;last=key;$('rig').innerHTML=p?draw(p.k,m,'p'):drawEgg(S.tap)};
+const setMood=m=>{mood=m;face();clearTimeout(moodT);moodT=setTimeout(()=>{mood='';face()},1500)};
+const ui=()=>{const p=S.pet;$('rig').classList.toggle('egg',!p);$('title').hidden=!!p;$('name').hidden=!p;$('hint').hidden=!!p;$('care').hidden=!p;$('Zz').hidden=!p?.zz;$('scene').classList.toggle('sleep',!!p?.zz);$('album').textContent=`Albüm ${S.seen.length}/6`;
+ $('pet').setAttribute('aria-label',p?'Sev':'Yumurtaya dokun');$('pet').style.height=p?`min(${Math.min(62,48+level()*2)}%,340px)`:'';
+ if(p){if(document.activeElement!==$('name'))$('name').value=p.name;$('kind').textContent=`${SP[p.k].t} · Seviye ${level()}`;
+ $('bars').innerHTML=[['Tokluk',p.food],['Neşe',p.joy],['Enerji',p.en]].map(([t,v])=>`<div><span>${t}<em style="font-style:normal">${Math.round(v)}</em></span><i><b class="${v<25?'low':''}" style="width:${v}%"></b></i></div>`).join('');
+ $('uyku').lastChild.textContent=p.zz?'Uyandır':'Uyut';for(const b of['besle','sev','oyna'])$(b).disabled=!!game||p.zz;$('uyku').disabled=!!game}
+ else $('kind').textContent='İçinde biri var. Kim acaba?';face()};
+$('acts').innerHTML=[['besle','Besle',BERRY],['sev','Sev',HEART],['oyna','Oyna',STAR],['uyku','Uyut',MOON]].map(([i,t,s])=>`<button id="${i}">${ic(s)}<span>${t}</span></button>`).join('');
+const add=(cls,html,x,y,ms)=>{const e=document.createElement('div');e.className=cls;e.innerHTML=html;if(x!=null){e.style.left=x+'%';e.style.top=y+'%'}$('scene').append(e);setTimeout(()=>e.remove(),ms)};
+const hearts=(n,s=HEART)=>{for(let i=0;i<n;i++)setTimeout(()=>add('fx',ic(s),36+Math.random()*24,45+Math.random()*20,1100),i*110)};
+const gain=n=>{const a=level();S.pet.xp+=n;if(level()>a)setTimeout(()=>{hearts(8,STAR);anim('jump');say(`Büyüdüm! Artık seviye ${level()}.`)},900)};
+const done=()=>{save();ui()};
+const crack=()=>{S.tap++;if(S.tap<5){face();anim('shake');say(['Tık!','Kıpırdadı!','Bir ses geldi…','Çıkıyor, çıkıyor!'][S.tap-1]);return save()}
+ const all=Object.keys(SP),fresh=all.filter(k=>!S.seen.includes(k)&&k!=='hayalet'),k=Math.random()<.1||(!fresh.length&&!S.seen.includes('hayalet'))?'hayalet':rnd(fresh.length?fresh:all);
+ S.pet={k,name:rnd(SP[k].names),food:60,joy:70,en:80,xp:0,zz:false,at:Date.now()};S.tap=0;if(!S.seen.includes(k))S.seen.push(k);
+ done();anim('pop');setMood('happy');hearts(10,STAR);say(`Merhaba! Ben ${S.pet.name}. Sen benim insanım mısın?`)};
+const love=()=>{const p=S.pet;if(p.zz)return say('Hımm… beş dakika daha…');p.joy=lim(p.joy+4);gain(1);hearts(3);setMood('happy');if(Math.random()<.5)say(rnd([...SP[p.k].say,'Orası, tam orası!','Biraz daha sev.']));done()};
+const wakeLine=()=>{const p=S.pet;say(p.zz?'Zzz…':p.food<25?'Karnım gurulduyor…':p.en<25?'Gözlerim kapanıyor…':p.joy<25?'Canım sıkıldı, oynayalım mı?':rnd(SP[p.k].say))};
+$('pet').onclick=()=>{if(game)return;S.pet?love():crack()};
+$('sev').onclick=love;
+$('besle').onclick=()=>{const p=S.pet;if(p.food>=98){anim('shake');return say('Doydum, bir lokma daha yiyemem!')}add('food',ic(BERRY),null,null,900);setTimeout(()=>{if(S.pet!==p)return;p.food=lim(p.food+15);gain(3);anim('jump');setMood('happy');say(rnd(['Ham! Çok lezzetli.','Çilek mi? En sevdiğim!','Nam nam nam.']));done()},800)};
+$('uyku').onclick=()=>{const p=S.pet;age();p.zz=!p.zz;say(p.zz?'İyi geceler…':'Uyandım, uyandım!');done()};
+$('oyna').onclick=()=>{const p=S.pet;if(p.en<12){return say('Çok yorgunum, önce biraz uyuyayım.')}
+ game={n:0,t:15};ui();say('Yıldızlara dokun!');$('hud').hidden=false;
+ const hud=()=>$('hud').textContent=`${game.n} yıldız · ${game.t} sn`,drop=()=>{if(!game)return;const b=document.createElement('button');b.className='star';b.setAttribute('aria-label','Yıldız');b.innerHTML=ic(STAR);b.style.left=6+Math.random()*74+'%';b.style.top=24+Math.random()*54+'%';b.onpointerdown=b.onclick=()=>{if(!game||!b.isConnected)return;b.remove();game.n++;hud();anim('jump');setMood('happy')};$('scene').append(b);setTimeout(()=>b.remove(),1500)};
+ hud();drop();const a=setInterval(drop,650),c=setInterval(()=>{game.t--;hud();if(game.t>0)return;clearInterval(a);clearInterval(c);const n=game.n;game=null;$('hud').hidden=true;document.querySelectorAll('.star').forEach(e=>e.remove());
+ S.best=Math.max(S.best||0,n);p.joy=lim(p.joy+8+n*2);p.en=lim(p.en-10);p.food=lim(p.food-4);gain(4+Math.floor(n/3));say(`${n} yıldız topladık! Rekorumuz ${S.best}.`);done()},1000)};
+$('pet').onpointermove=e=>{if(!S.pet||S.pet.zz||game||!(e.buttons||e.pointerType==='touch'))return;rub+=Math.hypot(e.movementX||2,e.movementY||2);if(rub>160){rub=0;love()}};
+addEventListener('pointermove',e=>{const l=$('look');if(!l)return;const r=$('pet').getBoundingClientRect(),x=e.clientX-r.x-r.width/2,y=e.clientY-r.y-r.height/2,d=Math.hypot(x,y)||1,f=Math.min(6,d/20);l.setAttribute('transform',`translate(${x/d*f} ${y/d*f})`)});
+$('name').oninput=()=>{S.pet.name=$('name').value.trim()||S.pet.name;save()};$('name').onkeydown=e=>{if(e.key==='Enter')e.target.blur()};$('name').onblur=ui;
+$('album').onclick=()=>{if(game)return;sure=false;$('egg').textContent='Yeni yumurta';$('egg').hidden=!S.pet;$('dm').textContent=S.seen.length<6?`Altı arkadaştan ${S.seen.length} tanesiyle tanıştın.`:'Altısıyla da tanıştın!';
+ $('list').innerHTML=Object.keys(SP).map(k=>{const y=S.seen.includes(k);return `<div class="${y?'':'no'}"><svg viewBox="-6 10 252 222" aria-hidden="true">${draw(k,'ok','a'+k).replace('id="look"','').replace('class="lid"','')}</svg>${y?SP[k].t:'Gizli'}</div>`}).join('');$('dlg').showModal()};
+$('close').onclick=()=>$('dlg').close();
+$('egg').onclick=()=>{if(!sure){sure=true;$('egg').textContent='Evet, vedalaş';$('dm').textContent=`${S.pet.name} doğaya dönecek, seviyesi silinecek. Albümde kalacak. Emin misin?`;return}S.pet=null;S.tap=0;$('dlg').close();done();say('Yeni bir yumurta! Tık tık…')};
+const tick=()=>{if(!S.pet)return;age();done()};setInterval(tick,3000);setInterval(()=>{if(S.pet&&!game&&!document.hidden)wakeLine()},22000);
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&S.pet){tick();wakeLine()}});
+age();ui();if(S.pet)say(`Geldin! ${rnd(SP[S.pet.k].say)}`);
+}</script></body></html>
